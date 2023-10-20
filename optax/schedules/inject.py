@@ -16,7 +16,7 @@
 
 import functools
 import inspect
-from typing import Callable, Dict, Iterable, NamedTuple, Optional, Union
+from typing import Any, Callable, Dict, Iterable, NamedTuple, Optional, Tuple, Union
 
 import chex
 import jax
@@ -115,7 +115,7 @@ def inject_hyperparams(
     def schedule_fn(count, dtype):
       return {k: _convert_floats(f(count), dtype) for k, f in sched_hps.items()}
 
-    def init_fn(params):
+    def init_fn(params) -> InjectHyperparamsState:
       count = jnp.zeros([], jnp.int32)
       if hyperparam_dtype is None:
         dtype = getattr(next(iter(
@@ -129,7 +129,8 @@ def inject_hyperparams(
       return InjectHyperparamsState(  # pylint:disable=too-many-function-args
           count, hparams, inner_factory(**other_hps, **hparams).init(params))
 
-    def update_fn(updates, state, params=None):
+    def update_fn(
+        updates, state, params=None) -> Tuple[Any, InjectHyperparamsState]:
       if hyperparam_dtype is None:
         dtype = getattr(next(iter(
             jax.tree_util.tree_leaves(updates)), None), 'dtype', None)
