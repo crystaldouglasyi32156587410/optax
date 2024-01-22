@@ -39,8 +39,7 @@ def momo(
     learning_rate: base.ScalarOrSchedule = 1.0,
     beta: float = 0.9,
     lb: float = 0.0,
-    weight_decay: float = 0.,
-    delta: float = 1e-10
+    weight_decay: float = 0.
 ) -> base.GradientTransformationExtraArgs:
   """Adaptive Learning Rates for SGD with momentum.
 
@@ -102,7 +101,12 @@ def momo(
     alpha = learning_rate(count) if callable(learning_rate) else learning_rate
     t1 = jnp.maximum((1+alpha*weight_decay)*(
                             barf - lb - gamma
-                            )  + iprod , 0)/(exp_avg_norm+delta)
+                            )  + iprod , 0)/(exp_avg_norm)
+    # if denom is zero, take no step
+    t1 = cond(exp_avg_norm <= jnp.finfo(float).eps,
+              lambda: 0.,
+              lambda: t1
+        )
     tau = jnp.minimum(alpha, t1)
     p_update = tu.tree_map(
       lambda ea, p:
