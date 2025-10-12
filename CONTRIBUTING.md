@@ -32,3 +32,5 @@ changes, but you will need to select them manually.
 
 This project follows [Google's Open Source Community
 Guidelines](https://opensource.google.com/conduct/).
+
+<!-- Auto-update: 2025-10-12T08:25:45.280545 -->
